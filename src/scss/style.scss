@@ -2,6 +2,7 @@
 @import 'reset';
 @import 'base';
 @import 'app';
+@import 'exec';
 
 /* iOS Safari: inputへのフォーカス時の自動拡大を防ぐ(16px未満だと発生) */
 @media (max-width: 480px) {

@@ -65,6 +65,12 @@
       </nav>
     </header>
 
+    <!-- ===== 考える / やり切る の切り替え ===== -->
+    <div class="mode-switch" id="mode-switch" role="tablist" aria-label="画面の切り替え">
+      <button type="button" class="mode-switch__btn is-active" id="mode-home" data-mode="home" role="tab" aria-selected="true"><svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="32" cy="32" r="22"/><path d="M40 24 L35 35 L24 40 L29 29 Z"/></svg> 考える<small>解決シート・稽古</small></button>
+      <button type="button" class="mode-switch__btn" id="mode-exec" data-mode="exec" role="tab" aria-selected="false"><svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 21l4.5 4.5L24 15.5"/><path d="M33 21H52"/><circle cx="18.5" cy="42" r="5.5"/><path d="M33 42H52"/><path d="M45 35l7 7-7 7"/></svg> やり切る<small>実行・次の一手</small></button>
+    </div>
+
     <!-- ===== ホーム ===== -->
     <main id="view-home" class="app-main">
 
@@ -183,6 +189,73 @@
       </section>
     </main>
 
+    <!-- ===== 実行（旧 Tsugite） ===== -->
+    <main id="view-exec" class="app-main hidden">
+      <form id="ex-capture" class="ex-capture" novalidate>
+        <input type="text" id="ex-capture-input" maxlength="60" placeholder="思いついたタスクをすぐ追加（Inboxへ）" autocomplete="off" aria-label="すぐ追加するタスク" />
+        <button type="submit" class="btn btn--primary" aria-label="追加">＋</button>
+      </form>
+
+      <section class="section">
+        <div class="section__head">
+          <h2 class="section__title">次の一手</h2>
+          <p class="section__desc">今すぐ着手できるタスクをひとつだけ表示します。決めた打ち手を、ここで一歩ずつやり切りましょう。</p>
+        </div>
+        <div id="ex-next"></div>
+      </section>
+
+      <section class="section">
+        <div class="ex-stats">
+          <div class="ex-stat"><span class="ex-stat__num" id="ex-stat-streak">0</span><span class="ex-stat__label">日連続で完了</span></div>
+          <div class="ex-stat"><span class="ex-stat__num" id="ex-stat-weekly">0</span><span class="ex-stat__label">直近7日間の完了</span></div>
+        </div>
+      </section>
+
+      <section class="section">
+        <div class="section__head">
+          <h2 class="section__title">集中タイマー</h2>
+          <p class="section__desc">25分、ひとつのタスクに集中しましょう。</p>
+        </div>
+        <div class="ex-timer card-surface">
+          <div class="ex-timer__time" id="ex-timer">25:00</div>
+          <div class="ex-timer__actions">
+            <button type="button" id="ex-timer-start" class="btn btn--primary">スタート</button>
+            <button type="button" id="ex-timer-pause" class="btn btn--ghost hidden">一時停止</button>
+            <button type="button" id="ex-timer-reset" class="btn btn--ghost">リセット</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="section">
+        <div class="section__head ex-head">
+          <div>
+            <h2 class="section__title">プロジェクト</h2>
+            <p class="section__desc">やることをタスクに分解して管理します。タスクの「＋」で何段階でも分けられます。</p>
+          </div>
+          <button type="button" id="ex-add-project" class="btn btn--primary btn--sm">＋ 追加</button>
+        </div>
+        <div id="ex-project-list" class="ex-project-list"></div>
+        <div id="ex-project-empty" class="empty-state card-surface hidden">まだプロジェクトがありません。<br>「＋ 追加」か、解決シートの⑤行動計画にある「実行タブに送る」から始めましょう。</div>
+        <details id="ex-archived" class="ex-archived hidden">
+          <summary class="ex-archived__summary">アーカイブ済みプロジェクト（<span id="ex-archived-count">0</span>）</summary>
+          <div id="ex-archived-list" class="ex-project-list"></div>
+        </details>
+      </section>
+
+      <section class="section">
+        <details class="ex-import card-surface">
+          <summary class="ex-import__summary">Tsugite から引っ越す</summary>
+          <p class="section__desc">Tsugite の「引っ越し用データ」をファイルで選ぶか、コピーした内容を貼り付けて「取り込む」を押します。同じデータを2回取り込んでも、重複はしません。</p>
+          <label class="ex-import__file">
+            <span>ファイルを選ぶ</span>
+            <input type="file" id="ex-import-file" accept="application/json,.json,text/plain" />
+          </label>
+          <textarea id="ex-import-text" rows="4" placeholder="ここに貼り付け" aria-label="引っ越し用データ"></textarea>
+          <button type="button" id="ex-import-btn" class="btn btn--primary btn--block">取り込む</button>
+        </details>
+      </section>
+    </main>
+
     <!-- ===== 解決シート編集 ===== -->
     <main id="view-sheet" class="app-main hidden">
       <div class="sheet-top">
@@ -203,6 +276,10 @@
           <p class="step-alert__text" id="step-alert-text"></p>
         </div>
         <div id="step-body"></div>
+        <div id="sheet-send" class="sheet-send hidden">
+          <button type="button" id="btn-sheet-send" class="btn btn--primary btn--block">実行タブに送る →</button>
+          <p class="sheet-send__note" id="sheet-send-note">まだ終わっていない行動を「やり切る」画面のタスクにします。次の一手として1つずつ示されます。</p>
+        </div>
       </section>
       <div class="sheet-nav">
         <button type="button" id="btn-step-prev" class="btn btn--ghost">← 前へ</button>
@@ -255,6 +332,23 @@
         <button id="btn-leave-discard" class="btn btn--ghost">保存せずに戻る</button>
         <button id="btn-leave-save" class="btn btn--primary">保存して戻る</button>
       </div>
+    </div>
+  </div>
+
+  <!-- 実行：プロジェクトの追加・名前変更 -->
+  <div id="ex-project-modal" class="dialog-overlay">
+    <div class="modal">
+      <div class="modal__head">
+        <div class="modal__title" id="ex-project-modal-title">新しいプロジェクト</div>
+        <button type="button" id="ex-project-modal-close" class="modal__close" aria-label="閉じる">&times;</button>
+      </div>
+      <form id="ex-project-form" novalidate>
+        <input type="text" id="ex-input-project-title" class="ex-modal-input" maxlength="60" placeholder="例：新商品の企画" autocomplete="off" aria-label="プロジェクト名" />
+        <div class="modal__actions">
+          <button type="button" id="ex-project-cancel" class="btn btn--ghost">キャンセル</button>
+          <button type="submit" id="ex-project-save" class="btn btn--primary">保存する</button>
+        </div>
+      </form>
     </div>
   </div>
 

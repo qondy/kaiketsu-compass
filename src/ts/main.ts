@@ -14,6 +14,7 @@ import { compareGrowth, doneSheetsAsc, MIN_COMPARE, sheetMetrics } from './histo
 import { DAILY_WORDS, DRILL_PROMPTS, OUTCOMES, POINTS_PER_SHEET, STEPS } from './words';
 import { Drill, IssueKey, Outcome, Problem, ProblemData } from './types';
 import { initClickTracking } from './analytics';
+import { initExec, renderExec, sendFromSheet, setExecUser, hasSentProject } from './exec-view';
 
 initClickTracking();
 
@@ -33,6 +34,11 @@ const btnLogout = $<HTMLButtonElement>('btn-logout');
 const viewHome = $('view-home');
 const viewSheet = $('view-sheet');
 const viewHistory = $('view-history');
+const viewExec = $('view-exec');
+const modeSwitch = $('mode-switch');
+const sheetSend = $('sheet-send');
+const btnSheetSend = $<HTMLButtonElement>('btn-sheet-send');
+const sheetSendNote = $('sheet-send-note');
 const btnOpenHistory = $<HTMLButtonElement>('btn-open-history');
 const historyLinkSub = $('history-link-sub');
 const btnOpenHistoryDone = $<HTMLButtonElement>('btn-open-history-done');
@@ -119,7 +125,7 @@ const btnFeedbackSend = $<HTMLButtonElement>('btn-feedback-send');
 // State
 // ============================================================
 type ProblemFilter = 'active' | 'done';
-type View = 'home' | 'sheet' | 'history';
+type View = 'home' | 'sheet' | 'history' | 'exec';
 type HistoryFilter = 'all' | Outcome;
 
 interface State {
@@ -661,7 +667,10 @@ function renderSheetNav(): void {
 function onDraftChange(rerender: boolean): void {
   state.dirty = true;
   if (rerender) renderSheet(false);
-  else renderStepper();
+  else {
+    renderStepper();
+    renderSheetSend();
+  }
 }
 
 function renderSheet(scrollTop = true): void {
@@ -675,10 +684,26 @@ function renderSheet(scrollTop = true): void {
   stepAlert.classList.toggle('hidden', !issue);
   stepAlertText.textContent = issue ? `${issue.title}。${issue.advice}` : '';
   renderStepBody(stepBody, d, state.viewStep, onDraftChange);
+  renderSheetSend();
   renderStepper();
   renderSheetNav();
   renderBusy();
   if (scrollTop) window.scrollTo({ top: 0 });
+}
+
+/** ⑤行動計画のときだけ「実行タブに送る」を出す */
+function renderSheetSend(): void {
+  const d = state.draft;
+  const show = !!d && state.viewStep === 4;
+  sheetSend.classList.toggle('hidden', !show);
+  if (!d || !show) return;
+  const open = d.actions.filter((a) => a.text.trim() && !a.done).length;
+  btnSheetSend.disabled = open === 0;
+  sheetSendNote.textContent = open === 0
+    ? '送れる行動がありません。まだ終わっていない行動を書くと送れます。'
+    : hasSentProject(d.id)
+      ? `このシートのプロジェクトに、まだ送っていない行動（最大${open}件）を追加します。`
+      : `まだ終わっていない行動${open}件を「やり切る」画面のタスクにします。次の一手として1つずつ示されます。`;
 }
 
 function showView(view: View): void {
@@ -686,6 +711,14 @@ function showView(view: View): void {
   viewHome.classList.toggle('hidden', view !== 'home');
   viewSheet.classList.toggle('hidden', view !== 'sheet');
   viewHistory.classList.toggle('hidden', view !== 'history');
+  viewExec.classList.toggle('hidden', view !== 'exec');
+  // 「考える / やり切る」の切り替えは、その2画面のときだけ出す
+  modeSwitch.classList.toggle('hidden', view !== 'home' && view !== 'exec');
+  modeSwitch.querySelectorAll<HTMLElement>('[data-mode]').forEach((b) => {
+    const on = b.dataset.mode === view;
+    b.classList.toggle('is-active', on);
+    b.setAttribute('aria-selected', String(on));
+  });
   window.scrollTo({ top: 0 });
 }
 
@@ -767,6 +800,7 @@ function handleUser(user: User | null): void {
   state.draft = null;
   state.dirty = false;
   showView('home');
+  setExecUser(user?.uid ?? null, onLoadError);
 
   if (!user) {
     loginScreen.classList.remove('hidden');
@@ -950,6 +984,32 @@ inputSheetTitle.addEventListener('input', () => {
   state.dirty = true;
 });
 
+// ============================================================
+// Events: 考える / やり切る（実行）
+// ============================================================
+initExec({ askConfirm });
+
+modeSwitch.addEventListener('click', (e) => {
+  const mode = (e.target as HTMLElement).closest<HTMLElement>('[data-mode]')?.dataset.mode;
+  if (mode === 'exec') {
+    showView('exec');
+    renderExec();
+  } else if (mode === 'home') {
+    showView('home');
+    renderHome();
+  }
+});
+
+btnSheetSend.addEventListener('click', async () => {
+  const d = state.draft;
+  if (!d || btnSheetSend.disabled) return;
+  btnSheetSend.disabled = true;
+  const added = await sendFromSheet(d.id, d.title.trim() || '無題の問題', d.actions);
+  renderSheetSend();
+  if (added === null) return;
+  showToast(added === 0 ? 'すべて送信済みです。「やり切る」画面で確認できます' : `${added}件を「やり切る」画面に送りました`);
+});
+
 btnSheetBack.addEventListener('click', () => {
   if (state.dirty) openOverlay(leaveOverlay);
   else closeSheet();
@@ -1076,7 +1136,7 @@ btnFeedbackSend.addEventListener('click', async () => {
 });
 
 // オーバーレイの背景クリック / Escで閉じる
-const overlays = [leaveOverlay, feedbackOverlay, confirmOverlay];
+const overlays = [leaveOverlay, feedbackOverlay, confirmOverlay, $('ex-project-modal')];
 
 function closeAllOverlays(target?: HTMLElement): void {
   (target ? [target] : overlays).forEach((o) => {

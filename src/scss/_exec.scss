@@ -1,0 +1,489 @@
+// ===== 「考える / やり切る」の切り替え・実行画面（旧 Tsugite） =====
+$color-exec-done: #16a085;
+$color-stalled: #b45309;
+
+.mode-switch {
+  max-width: 720px;
+  margin: $spacing-md auto 0;
+  padding: 0 $spacing-md;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+
+  &__btn {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    min-height: 56px;
+    padding: 8px;
+    border-radius: $radius-md;
+    background: $color-surface-2;
+    color: $color-text-muted;
+    font-size: $font-size-base;
+    font-weight: 800;
+
+    svg {
+      width: 20px;
+      height: 20px;
+      margin-bottom: 2px;
+    }
+
+    small {
+      font-size: $font-size-xs;
+      font-weight: 600;
+    }
+
+    &.is-active {
+      background: $color-primary-ink;
+      color: #fff;
+      box-shadow: 0 4px 12px rgba($color-primary, 0.25);
+    }
+  }
+
+  &.hidden {
+    display: none;
+  }
+}
+
+.ex-capture {
+  display: flex;
+  gap: $spacing-sm;
+  margin-bottom: $spacing-xl;
+
+  input {
+    flex: 1;
+    min-width: 0;
+    min-height: 44px;
+    padding: 10px $spacing-md;
+    border: 1px solid $color-border;
+    border-radius: $radius-md;
+    background: $color-surface;
+    font-size: $font-size-base;
+  }
+
+  .btn {
+    flex-shrink: 0;
+    min-width: 48px;
+    font-size: $font-size-lg;
+  }
+}
+
+.ex-icon {
+  display: inline-flex;
+
+  svg {
+    width: 1em;
+    height: 1em;
+  }
+}
+
+// 次の一手
+.ex-next {
+  background: $color-primary-ink;
+  border-radius: $radius-lg;
+  padding: $spacing-xl $spacing-lg;
+  color: #fff;
+  box-shadow: 0 8px 24px rgba($color-primary-ink, 0.28);
+
+  &__label {
+    font-size: $font-size-xs;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    opacity: 0.85;
+    margin-bottom: $spacing-sm;
+  }
+
+  &__crumb {
+    font-size: $font-size-xs;
+    opacity: 0.85;
+    margin-bottom: $spacing-xs;
+  }
+
+  &__warn {
+    margin: $spacing-md 0 0;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  &__title {
+    font-size: $font-size-2xl;
+    font-weight: 800;
+    line-height: 1.4;
+    margin-bottom: $spacing-lg;
+    word-break: break-word;
+  }
+
+  &__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: $spacing-sm;
+  }
+
+  &__done {
+    min-height: 44px;
+    background: #fff;
+    color: $color-primary-ink;
+
+    &:hover:not(:disabled) {
+      background: rgba(255, 255, 255, 0.9);
+    }
+  }
+
+  &__skip {
+    min-height: 44px;
+    background: rgba(255, 255, 255, 0.18);
+    color: #fff;
+
+    &:hover:not(:disabled) {
+      background: rgba(255, 255, 255, 0.28);
+    }
+  }
+
+  &--empty {
+    background: $color-surface;
+    color: $color-text-muted;
+    text-align: center;
+    font-size: $font-size-sm;
+    line-height: 1.7;
+    box-shadow: none;
+    border: 1px dashed $color-border;
+  }
+}
+
+.ex-stats {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: $spacing-md;
+}
+
+.ex-stat {
+  background: $color-surface;
+  border-radius: $radius-lg;
+  padding: $spacing-md;
+  box-shadow: 0 2px 12px rgba($color-primary, 0.06);
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  gap: $spacing-xs;
+
+  &__num {
+    font-size: $font-size-2xl;
+    font-weight: 800;
+    color: $color-primary-ink;
+  }
+
+  &__label {
+    font-size: $font-size-xs;
+    color: $color-text-muted;
+  }
+}
+
+.ex-timer {
+  text-align: center;
+
+  &__time {
+    font-size: 48px;
+    font-weight: 800;
+    color: $color-primary-ink;
+    font-variant-numeric: tabular-nums;
+    margin-bottom: $spacing-md;
+  }
+
+  &__actions {
+    display: flex;
+    justify-content: center;
+    gap: $spacing-sm;
+
+    .btn {
+      min-height: 44px;
+    }
+  }
+}
+
+.ex-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: $spacing-md;
+
+  .btn {
+    flex-shrink: 0;
+  }
+}
+
+.ex-project-list {
+  display: flex;
+  flex-direction: column;
+  gap: $spacing-md;
+}
+
+.ex-project {
+  background: $color-surface;
+  border-radius: $radius-lg;
+  padding: $spacing-sm $spacing-md;
+  box-shadow: 0 2px 12px rgba($color-primary, 0.06);
+
+  &__head {
+    display: flex;
+    align-items: center;
+    gap: $spacing-xs;
+  }
+
+  &__toggle {
+    flex: 1;
+    min-width: 0;
+    min-height: 44px;
+    display: flex;
+    align-items: center;
+    gap: $spacing-sm;
+    text-align: left;
+  }
+
+  &__tri {
+    flex-shrink: 0;
+    font-size: 12px;
+    color: $color-text-muted;
+    transition: transform 0.15s ease;
+
+    &.is-open {
+      transform: rotate(90deg);
+    }
+  }
+
+  &__title {
+    flex: 1;
+    min-width: 0;
+    font-weight: 700;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  &__from {
+    flex-shrink: 0;
+    font-size: $font-size-xs;
+    font-weight: 700;
+    color: $color-primary-ink;
+    background: $color-surface-2;
+    border-radius: 999px;
+    padding: 2px 8px;
+  }
+
+  &__progress {
+    flex-shrink: 0;
+    font-size: $font-size-xs;
+    color: $color-text-muted;
+  }
+
+  &__actions {
+    flex-shrink: 0;
+    display: flex;
+  }
+
+  &__body {
+    margin-top: $spacing-xs;
+    padding: $spacing-sm 0;
+    border-top: 1px solid $color-border;
+  }
+}
+
+.ex-icon-btn {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: $color-text-muted;
+  font-size: 16px;
+
+  &:hover {
+    background: $color-surface-2;
+    color: $color-primary-ink;
+  }
+
+  &.is-danger:hover {
+    color: $color-danger;
+  }
+}
+
+.ex-tree {
+  display: flex;
+  flex-direction: column;
+
+  &--nested {
+    margin-left: $spacing-lg;
+  }
+}
+
+.ex-task {
+  &__row {
+    display: flex;
+    align-items: center;
+    gap: $spacing-xs;
+    min-height: 40px;
+  }
+
+  // 見た目は24pxの丸、押せる範囲は36px
+  &__check {
+    flex-shrink: 0;
+    width: 36px;
+    height: 36px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  &__mark {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    border: 2px solid $color-border;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    color: transparent;
+  }
+
+  &__check.is-done &__mark {
+    background: $color-exec-done;
+    border-color: $color-exec-done;
+    color: #fff;
+  }
+
+  &__text {
+    flex: 1;
+    min-width: 0;
+    font-size: $font-size-sm;
+    word-break: break-word;
+  }
+
+  &.is-done > &__row &__text {
+    text-decoration: line-through;
+    color: $color-text-muted;
+  }
+
+  &__badge {
+    flex-shrink: 0;
+    font-size: $font-size-xs;
+    color: $color-stalled;
+    background: rgba(245, 158, 11, 0.14);
+    border-radius: 999px;
+    padding: 2px 8px;
+    white-space: nowrap;
+  }
+
+  &__actions {
+    flex-shrink: 0;
+    display: flex;
+  }
+}
+
+.ex-add-form {
+  display: flex;
+  gap: $spacing-xs;
+  margin: $spacing-xs 0;
+
+  input {
+    flex: 1;
+    min-width: 0;
+    min-height: 36px;
+    padding: 6px $spacing-sm;
+    border: 1px solid $color-border;
+    border-radius: $radius-sm;
+    font-size: $font-size-sm;
+  }
+}
+
+.ex-add-root {
+  margin-top: $spacing-sm;
+}
+
+.ex-archived {
+  margin-top: $spacing-lg;
+
+  &__summary {
+    min-height: 36px;
+    display: flex;
+    align-items: center;
+    cursor: pointer;
+    font-size: $font-size-sm;
+    font-weight: 600;
+    color: $color-text-muted;
+  }
+
+  .ex-project-list {
+    margin-top: $spacing-sm;
+  }
+
+  &.hidden {
+    display: none;
+  }
+}
+
+.ex-import {
+  &__summary {
+    min-height: 36px;
+    display: flex;
+    align-items: center;
+    cursor: pointer;
+    font-size: $font-size-sm;
+    font-weight: 700;
+    color: $color-text-muted;
+  }
+
+  .section__desc {
+    margin: $spacing-sm 0 $spacing-md;
+  }
+
+  &__file {
+    display: flex;
+    flex-direction: column;
+    gap: $spacing-xs;
+    font-size: $font-size-sm;
+    font-weight: 700;
+    margin-bottom: $spacing-sm;
+
+    input {
+      font-size: $font-size-sm;
+      min-height: 36px;
+    }
+  }
+
+  textarea {
+    width: 100%;
+    padding: $spacing-sm;
+    border: 1px solid $color-border;
+    border-radius: $radius-sm;
+    font-size: $font-size-xs;
+    margin-bottom: $spacing-sm;
+    resize: vertical;
+  }
+}
+
+.ex-modal-input {
+  width: 100%;
+  min-height: 44px;
+  padding: 10px $spacing-md;
+  border: 1px solid $color-border;
+  border-radius: $radius-md;
+  font-size: $font-size-base;
+}
+
+// 解決シート⑤の「実行タブに送る」
+.sheet-send {
+  margin-top: $spacing-lg;
+  padding-top: $spacing-md;
+  border-top: 1px dashed $color-border;
+
+  &__note {
+    margin-top: $spacing-sm;
+    font-size: $font-size-xs;
+    color: $color-text-muted;
+    line-height: 1.6;
+  }
+}
