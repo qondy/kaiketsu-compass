@@ -4,6 +4,9 @@
 @import 'app';
 @import 'exec';
 
+$chart-color: $color-primary;
+@import 'daily-chart';
+
 /* iOS Safari: inputへのフォーカス時の自動拡大を防ぐ(16px未満だと発生) */
 @media (max-width: 480px) {
   input, textarea, select {
