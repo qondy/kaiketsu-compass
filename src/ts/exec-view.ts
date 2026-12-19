@@ -8,6 +8,7 @@ import {
 } from './exec-store';
 import { showToast, openOverlay, closeOverlay, textEl, iconEl } from './ui';
 import { track } from './analytics';
+import { dayKey as chartDayKey, renderDailyChart, sumByDay } from './dailyChart';
 
 interface Deps {
   askConfirm: (title: string, action: () => Promise<void>) => void;
@@ -70,6 +71,11 @@ export function renderExec(): void {
   renderNext();
   $('ex-stat-streak').textContent = String(streakDays(tasks));
   $('ex-stat-weekly').textContent = String(recentCompleted(tasks));
+  renderDailyChart(
+    $('ex-daily-chart'),
+    sumByDay(tasks.filter((t) => t.completed && t.completedAt).map((t) => [chartDayKey(new Date(t.completedAt!)), 1])),
+    { label: '完了したタスク', format: (v) => `${v}件` },
+  );
   renderProjects();
 }
 
